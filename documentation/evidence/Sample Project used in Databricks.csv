@@ -1,0 +1,6 @@
+project_id,project_name,dependency,responsible_team,criticality,risk_id,status,risk_score,revision,event_number,actor,action
+TX-41,Rivergate 5G,Fiber splice,Transport,3,RS-9FF85980,Completed,98,2,1,North planner,Submitted
+TX-41,Rivergate 5G,Fiber splice,Transport,3,RS-9FF85980,Completed,98,2,2,Risk engine,High priority
+TX-41,Rivergate 5G,Fiber splice,Transport,3,RS-9FF85980,Completed,98,2,3,Claude Haiku 5.5,Proposed for review
+TX-41,Rivergate 5G,Fiber splice,Transport,3,RS-9FF85980,Completed,98,2,4,Delivery lead,In mitigation
+TX-41,Rivergate 5G,Fiber splice,Transport,3,RS-9FF85980,Completed,98,2,5,North planner,Completed

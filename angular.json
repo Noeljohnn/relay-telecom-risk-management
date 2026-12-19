@@ -1,0 +1,7 @@
+{
+ "version":1,"cli":{"analytics":false,"cache":{"enabled":false}},
+ "projects":{"relay-telecom-risk-management":{"projectType":"application","root":"","sourceRoot":"frontend","architect":{
+ "build":{"builder":"@angular/build:application","options":{"browser":"frontend/main.ts","index":"frontend/index.html","tsConfig":"tsconfig.json","styles":["frontend/styles.css"],"outputPath":"dist/frontend","outputHashing":"all"}},
+ "serve":{"builder":"@angular/build:dev-server","options":{"buildTarget":"relay-telecom-risk-management:build"}}
+ }}}
+}

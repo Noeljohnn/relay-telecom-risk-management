@@ -1,0 +1,13 @@
+command: ["npm", "start"]
+env:
+  - name: RELAY_MODE
+    value: "workspace"
+  - name: RELAY_HOST
+    value: "https://your-workspace.cloud.databricks.com"
+  - name: RELAY_SCHEMA
+    value: "your_catalog.relay"
+  - name: RELAY_WAREHOUSE
+    value: "your-warehouse-id"
+  - name: RELAY_MODEL
+    value: ""
+

@@ -1,0 +1,36 @@
+{
+  "name": "relay-telecom-risk-management",
+  "version": "1.0.0",
+  "private": true,
+  "overrides": {"tar": "8.1.9"},
+  "scripts": {
+    "build": "tsc -p backend/tsconfig.json && ng build",
+    "start": "node dist/backend/main.js",
+    "preview": "npm run build && npm start",
+    "dev": "concurrently -k \"tsx watch backend/main.ts\" \"ng serve --proxy-config proxy.json\"",
+    "test": "npm run build && node --test tests/smoke.cjs"
+  },
+  "dependencies": {
+    "@angular/core": "21.2.28",
+    "@angular/common": "21.2.28",
+    "@angular/compiler": "21.2.28",
+    "@angular/platform-browser": "21.2.28",
+    "@nestjs/common": "^11.1.0",
+    "@nestjs/core": "^11.1.0",
+    "@nestjs/platform-express": "^11.1.0",
+    "rxjs": "^7.8.2",
+    "reflect-metadata": "^0.2.2",
+    "express": "^5.1.0",
+    "tslib": "^2.8.1"
+  },
+  "devDependencies": {
+    "@angular/build": "~21.2.0",
+    "@angular/cli": "~21.2.0",
+    "@angular/compiler-cli": "21.2.28",
+    "@types/node": "^22",
+    "@types/express": "^5",
+    "typescript": "~5.9.3",
+    "concurrently": "^9.2.0",
+    "tsx": "^4.20.0"
+  }
+}

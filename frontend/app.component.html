@@ -1,0 +1,48 @@
+<header><nav><strong class="brand"><span>◢</span> Relay <small>Delivery workspace</small></strong>
+@for(tab of ['Cases','Operations'];track tab){<button [disabled]="busy()" [class.active]="page()===tab || (tab==='Cases' && page()!=='Operations')" (click)="current.set(null);go(tab)">{{tab}}</button>}
+<label>Demo role <select aria-label="Demo role" [disabled]="busy()" [value]="role()" (change)="load($any($event.target).value)">@for(r of roles;track r){<option>{{r}}</option>}</select></label></nav></header>
+<main>
+<div class="line"><small>NETWORK DELIVERY &nbsp; / &nbsp; TELECOM</small><button class="link" [disabled]="busy()" (click)="load()">{{mode()==='demo'?'Local demo':mode()?'Databricks SQL':'Workspace'}} · Refresh ↻</button></div>
+@if(error()){<div role="alert">{{error()}}</div>}
+@if(busy()){<div role="status">Working… Waiting for the service to respond.</div>}
+@if(busy()){<div class="page-loader" role="status" aria-live="polite" aria-label="Saving changes"><div class="loader-card"><span class="spinner"></span><strong>Saving your update</strong><small>Please wait while Relay records the workflow change.</small></div></div>}
+@if(page()==='Cases'){
+<div class="line"><div><div class="eyebrow">CASE WORKSPACE</div><h1>Delivery risks</h1></div>@if(role()!==roles[2]){<button class="main" [disabled]="busy()" (click)="go('New')">＋ New risk</button>}</div>
+<p>{{role()===roles[2]?'Review mitigation plans across both regions.':'Track risks submitted by your region and close approved work.'}}</p>
+<div class="filters" aria-label="Filter cases by status">@for(f of filters;track f){<button [class.on]="filter()===f" (click)="filter.set(f)">{{f}}</button>}</div>
+<section class="list"><div class="list-head" aria-hidden="true"><span>Project / case</span><span>Dependency / owner</span><span>Risk score</span><span>Status / submitted</span><span></span></div>
+@for(c of visible();track c.id){<button class="row" (click)="select(c)"><div><small>{{c.id}}</small><b>{{c.r.name}}</b></div><div>{{c.r.dependency}}<small>{{c.r.owner}}</small></div><div><em [attr.data-level]="c.priority">{{c.priority}} · {{c.points}}</em></div><div>{{c.state}}<small>{{c.created | date:'d MMM, HH:mm'}}</small></div><span>›</span></button>}
+@empty{<p>{{busy()?'Loading cases…':'No cases in this view.'}}</p>}
+</section>}
+@if(page()==='New'){
+<button class="back-button" [disabled]="busy()" (click)="go('Cases')">← Back to cases</button><div class="eyebrow">NEW CASE</div><h1>Report a delivery risk</h1><p>Use synthetic details only. No customer names or contact information.</p>
+<div class="grid"><section><h2>Risk details</h2>
+<label>Delivery project<select [value]="ref().id" (change)="ref.set(refs[$any($event.target).selectedIndex])">@for(r of refs;track r.id){<option [value]="r.id">{{r.name}}</option>}</select></label>
+<label>What is blocked?<textarea #desc maxlength="350" placeholder="Fiber splice delayed before radio activation"></textarea></label>
+<div class="pair"><label>Delay in days<input type="number" min="1" max="90" [value]="days()" (input)="days.set(+$any($event.target).value)"></label>
+<label>Impact<select (change)="impact.set(+$any($event.target).value)"><option value="1" [selected]="impact()===1">Minor</option><option value="2" [selected]="impact()===2">Regional</option><option value="3" [selected]="impact()===3">Critical</option></select></label></div>
+<button class="main" [disabled]="busy()" (click)="submit('cases',{description:desc.value,ref:ref().id,impact:impact(),days:days()})">Submit for review</button>
+</section><section class="mint"><small>APPROVED REFERENCE · {{ref().id}}</small><h2>{{ref().dependency}}</h2><p>Blocks {{ref().blocks}}<br>Owner · {{ref().owner}}</p><hr><h3>Proposed mitigation</h3>{{ref().plan}}<p>Only a delivery lead can approve this plan.</p></section></div>}
+@if(page()==='Detail'){@if(current();as c){
+<button class="back-button" [disabled]="busy()" (click)="current.set(null);go('Cases')">← Back to cases</button>
+<div class="line"><h1>{{c.r.name}}</h1><em>{{c.state}}</em></div><p>{{c.id}} · {{c.role}} · {{c.created | date:'medium'}}</p>
+<div class="journey" aria-label="Workflow progress"><span [class.reached]="true">01 Submitted</span><span [class.reached]="c.state!==states[0] && c.state!==states[3]">02 Mitigation</span><span [class.reached]="c.state===states[2]">03 Complete</span></div>
+<div class="grid"><div><section><div class="line"><h2>{{c.r.dependency}}</h2><em [attr.data-level]="c.priority">{{c.priority}} · {{c.points}}/100</em></div>
+<p>{{c.description}}</p><b>{{c.r.owner}} → {{c.r.blocks}}</b>
+<p>Impact {{20*c.impact}} + dependency criticality {{10*c.r.criticality}} + {{c.days}} days of delay ({{c.points-20*c.impact-10*c.r.criticality}} points, capped at 10).</p>
+<hr><small>APPROVED PLAYBOOK · {{c.r.id}}</small><h3>{{c.r.plan}}</h3>
+<div class="insight"><small>{{c.source==='Reference playbook'?'RULE FALLBACK':'AI ADVISORY'}} · {{c.source}}</small><div>{{c.suggestion}}</div></div></section>
+@if((c.state===states[0]&&role()===roles[2])||(c.state===states[1]&&role()===c.role)){
+<section><h2>{{c.state===states[0]?'Review the playbook action':'Verify mitigation'}}</h2>
+<input #note placeholder="Reason or evidence (5–350 characters)" aria-label="Reason or evidence" maxlength="350">
+@for(action of (c.state===states[0]?['approve','reject']:['complete']);track action){<button [class.main]="action!=='reject'" [disabled]="busy()" (click)="submit('cases/'+c.id,{action,note:note.value,version:c.version})">{{action==='approve'?'Approve plan':action==='complete'?'Complete case':'Reject'}}</button>}</section>}
+@else{<p>{{c.state===states[0]?'Awaiting delivery lead approval.':c.state===states[1]?'The submitting planner must confirm completion.':'This case is closed.'}}</p>}</div>
+<section><h2>Audit history</h2>
+@for(e of c.events;track $index){<div class="event"><small>{{e.at|date:'d MMM, HH:mm:ss'}} · {{e.actor}}</small><b>{{e.action}}</b>{{e.note}}</div>}</section></div>}}
+@if(page()==='Operations') {
+<h1>Operations overview</h1><p>All visible cases · {{role()}} · Includes synthetic history</p>
+<div class="metrics">@for(m of [['Volume',cases().length],['Open',stats().open],['Mean turnaround',stats().avg===null?'—':(stats().avg|number:'1.1-1')+' h'],['Open over 24 h',stats().late.length]];track $index){<section>{{m[0]}}<strong>{{m[1]}}</strong></section>}</div>
+<div class="grid">@for(group of [stats().rows,stats().blockers];track $index){<section><h2>{{$index?'Open dependencies':'Cases by status'}}</h2>@for(item of group;track item.name){<div class="line">{{item.name}}<b>{{item.count}}</b></div><div class="track"><div [style.width.%]="100*item.count/(cases().length||1)"></div></div>}</section>}</div>
+<p>Turnaround runs from submission to completion. Rejected cases are excluded. Bars show shares of all visible cases.</p>
+<h2>Open over 24 hours</h2>@for(c of stats().late;track c.id){<button class="link" (click)="select(c)">{{c.id}} · {{c.r.name}} →</button>}@empty{No overdue cases.}}
+</main>
